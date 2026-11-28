@@ -22,6 +22,8 @@
   --v-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 24px 60px -24px rgb(0 0 0 / 0.6);
   --v-danger: #e08a7a;
   --v-success: #a9b88f;
+  /* Muted gold for the forecast P50 line and band. */
+  --v-gold: #c9a86a;
   color-scheme: dark;
 }
 
@@ -40,6 +42,7 @@
   --v-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 24px 60px -28px rgb(34 40 49 / 0.25);
   --v-danger: #a6452f;
   --v-success: #5f6f45;
+  --v-gold: #9a7a3e;
   color-scheme: light;
 }
 
@@ -56,6 +59,7 @@
   --color-glass: var(--v-glass);
   --color-danger: var(--v-danger);
   --color-success: var(--v-success);
+  --color-gold: var(--v-gold);
 
   --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
