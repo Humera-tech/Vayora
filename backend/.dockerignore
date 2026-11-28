@@ -1,0 +1,6 @@
+.venv
+__pycache__
+.env
+ml/data/raw
+ml/data/processed
+uploads

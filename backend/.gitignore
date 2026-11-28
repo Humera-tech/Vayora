@@ -1,0 +1,20 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# ML data & models (ward GeoJSON in ml/data/ stays tracked)
+ml/data/raw/*
+ml/data/processed/*
+ml/artifacts/*
+!**/.gitkeep
+
+# Dev uploads
+uploads/*
+!uploads/.gitkeep
