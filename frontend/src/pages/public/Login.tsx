@@ -1,9 +1,9 @@
 /**
  * Login — email + password, show/hide, remember me, forgot-password link.
- * Phase 1: UI only. Submission goes through pendingBackend() until the auth API exists (Phase 2).
+ * On success: back to the page that sent the user here, or /app.
  */
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthCard from '../../components/auth/AuthCard'
 import TextField from '../../components/auth/TextField'
 import PasswordField from '../../components/auth/PasswordField'
@@ -11,7 +11,9 @@ import FormAlert from '../../components/auth/FormAlert'
 import Button from '../../components/common/Button'
 import { useSubmitGuard } from '../../hooks/useSubmitGuard'
 import { validateEmail } from '../../utils/validation'
-import { pendingBackend } from '../../utils/pendingBackend'
+import { useAuth } from '../../hooks/useAuth'
+import { getApiErrorMessage } from '../../api/client'
+import { postLoginPath } from '../../utils/redirect'
 
 interface Errors {
   email?: string | null
@@ -25,6 +27,9 @@ export default function Login() {
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const { submitting, run } = useSubmitGuard()
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
 
   function validate(): Errors {
     return {
@@ -43,10 +48,10 @@ export default function Login() {
 
     void run(async () => {
       try {
-        // Phase 2: await login({ email: email.trim(), password, remember })
-        await pendingBackend()
+        await login(email.trim(), password, remember)
+        navigate(postLoginPath(location.state), { replace: true })
       } catch (err) {
-        setFormError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+        setFormError(getApiErrorMessage(err))
       }
     })
   }
