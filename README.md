@@ -9,6 +9,10 @@
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi)
 ![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-06B6D4?logo=tailwindcss&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-Maps-199900?logo=leaflet)
 ![LightGBM](https://img.shields.io/badge/LightGBM-Forecasting-green)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-PostGIS-336791?logo=postgresql)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
@@ -86,7 +90,7 @@ Existing public systems in Delhi (CPCB SAMEER, SAFAR, IITM Early Warning System)
 |---|---|
 | 🔮 **72-Hour AQI Forecast** | Hourly AQI predictions for the next 72 hours with a likely range (e.g. 380, between 340 and 430) |
 | 📅 **7-Day Outlook** | Daily AQI trend, clearly marked lower confidence |
-| 🗺️ **Ward-Level AQI Map** | All 250 MCD wards on Google Maps, coloured by AQI, with a time slider (now → +72h) |
+| 🗺️ **Ward-Level AQI Map** | All 250 MCD wards on an interactive map, coloured by AQI, with a time slider (now → +72h) |
 | ⚠️ **Early Action Alerts** | Probability-based warnings when a ward is likely to enter Very Poor / Severe |
 | 🎯 **Audience Action Cards** | Tailored advice for schools, hospitals, commuters, citizens, farmers and administrators |
 | 📊 **Trust Meter** | Forecast vs actual comparison with MAE, hit rate and baseline comparison |
@@ -142,7 +146,7 @@ flowchart TB
 
     subgraph UI["💻 Presentation Layer"]
         F1["React Dashboard"]
-        F2["Google Maps<br/>Ward Layer"]
+        F2["Leaflet Map<br/>Ward Layer"]
         F3["Notifications<br/>Web Push / Telegram"]
     end
 
@@ -420,16 +424,17 @@ erDiagram
 
 | Layer | Technology |
 |---|---|
-| Frontend | React, Tailwind CSS, Recharts |
-| Maps | Google Maps JavaScript API (ward polygons via GeoJSON Data Layer) |
-| Backend | Python, FastAPI |
-| ML | LightGBM (quantile), scikit-learn, pandas, NumPy |
-| Spatial | GeoPandas, PyKrige / IDW, PostGIS |
-| Database | PostgreSQL + PostGIS |
-| Scheduling | APScheduler / cron |
-| Notifications | Web Push, Telegram Bot API |
-| Routing | OSRM / Google Directions API |
-| Deployment | Docker, Render / Railway / AWS |
+| Frontend | React + TypeScript + Vite + Tailwind CSS |
+| Charts | Recharts |
+| Maps | Leaflet (react-leaflet) + OpenStreetMap / CARTO tiles, ward polygons via GeoJSON |
+| Backend | FastAPI (Python), SQLAlchemy, Pydantic |
+| Database | PostgreSQL + PostGIS extension |
+| ML / Forecasting | LightGBM (quantile regression), scikit-learn, pandas, NumPy, joblib |
+| Spatial | GeoPandas, Shapely, SciPy (IDW interpolation) |
+| Scheduling | APScheduler (hourly data fetch + forecast runs) |
+| Notifications | Telegram Bot API, Web Push |
+| Routing | OSRM (free routing API) |
+| Deployment | Docker, Vercel (frontend), Render / Railway (backend + DB) |
 
 ---
 
@@ -473,9 +478,12 @@ vayora/
 │   └── notebooks/               # EDA & seasonal analysis
 ├── frontend/
 │   ├── src/
-│   │   ├── pages/               # Dashboard, Map, Alerts, Report, Trust
-│   │   ├── components/          # WardMap, ForecastChart, ActionCard
-│   │   └── api/
+│   │   ├── pages/               # Dashboard.tsx, MapView.tsx, Alerts.tsx, Report.tsx, Trust.tsx
+│   │   ├── components/          # WardMap.tsx, ForecastChart.tsx, ActionCard.tsx
+│   │   ├── api/                 # typed API client
+│   │   └── types/               # shared TypeScript types
+│   ├── vite.config.ts
+│   ├── tailwind.config.ts
 │   └── package.json
 ├── docker-compose.yml
 ├── .env.example
@@ -510,7 +518,7 @@ vayora/
 - Python 3.11+
 - Node.js 18+
 - PostgreSQL 15+ with PostGIS
-- API keys: Google Maps, NASA FIRMS (free)
+- API key: NASA FIRMS (free). Leaflet, OpenStreetMap, Open-Meteo and OSRM need no keys.
 
 ### 1. Clone
 ```bash
@@ -546,7 +554,6 @@ npm run dev
 ### Environment variables
 ```env
 DATABASE_URL=postgresql://user:pass@localhost:5432/vayora
-GOOGLE_MAPS_API_KEY=your_key
 FIRMS_MAP_KEY=your_key
 TELEGRAM_BOT_TOKEN=your_token
 ```
@@ -561,7 +568,7 @@ TELEGRAM_BOT_TOKEN=your_token
 - [ ] Ward-level interpolation
 - [ ] Alert engine + action cards
 - [ ] Trust Meter
-- [ ] Google Maps ward dashboard
+- [ ] Leaflet ward map dashboard
 - [ ] Citizen reporting + SOS
 - [ ] Stubble Smoke Tracker & GRAP Countdown
 - [ ] Safer Time & Route
