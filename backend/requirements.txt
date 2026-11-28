@@ -30,6 +30,7 @@ joblib>=1.4
 geopandas>=1.0
 shapely>=2.0
 scipy>=1.13
+pyarrow>=17.0              # Parquet I/O for ml/data/processed
 
 # --- Dev ---
 pytest>=8.2
