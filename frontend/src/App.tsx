@@ -1,9 +1,9 @@
-import React from 'react'
 
-const App = () => {
-  return (
-    <div className='bg-red-500'>App</div>
-  )
-}
+import React from "react";
+import Landing from "./pages/public/Landing";
 
-export default App
+const App: React.FC = () => {
+  return <Landing />;
+};
+
+export default App;
