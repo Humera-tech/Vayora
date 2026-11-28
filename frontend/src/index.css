@@ -87,6 +87,26 @@
     backdrop-filter: blur(18px) saturate(115%);
     -webkit-backdrop-filter: blur(18px) saturate(115%);
   }
+  /* Auth readability scrim: vertical on mobile, left→right on desktop. */
+  .auth-scrim {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--v-bg-main) 55%, transparent) 0%,
+      color-mix(in srgb, var(--v-bg-main) 25%, transparent) 30%,
+      color-mix(in srgb, var(--v-bg-main) 65%, transparent) 100%
+    );
+  }
+  @media (min-width: 64rem) {
+    .auth-scrim {
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--v-bg-main) 82%, transparent) 0%,
+        color-mix(in srgb, var(--v-bg-main) 45%, transparent) 40%,
+        color-mix(in srgb, var(--v-bg-main) 20%, transparent) 62%,
+        color-mix(in srgb, var(--v-bg-main) 45%, transparent) 100%
+      );
+    }
+  }
   .eyebrow {
     @apply text-[0.68rem] font-medium uppercase tracking-[0.28em] text-ink-muted;
   }
