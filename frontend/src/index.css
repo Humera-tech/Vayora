@@ -96,6 +96,20 @@
   }
 }
 
+/* Leaflet: blend the map chrome into the theme. */
+.leaflet-container {
+  font-family: inherit;
+  background: var(--v-bg-primary);
+}
+.leaflet-container .leaflet-control-attribution {
+  background: var(--v-glass);
+  color: var(--v-text-2);
+  font-size: 10px;
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--v-text-2);
+}
+
 @keyframes v-fade-up {
   from {
     opacity: 0;
@@ -114,6 +128,31 @@
     transform: translateX(4%);
   }
 }
+/* Air pulse: a soft ring expanding from the category dot. */
+@keyframes v-pulse-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.animate-pulse-ring {
+  animation: v-pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+@keyframes v-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.animate-slide-in {
+  animation: v-slide-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 .animate-fade-up {
   animation: v-fade-up 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -122,7 +161,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
-  .animate-drift {
+  .animate-drift,
+  .animate-slide-in {
     animation: none;
+  }
+  .animate-pulse-ring {
+    display: none;
   }
 }
