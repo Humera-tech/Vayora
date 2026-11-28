@@ -1,7 +1,7 @@
 /**
  * ForgotPassword — request a reset link, then show a confirmation state.
  * The confirmation copy is intentionally generic (doesn't reveal whether an account exists).
- * Phase 1: no request is sent; Phase 2 calls POST /api/auth/forgot-password.
+ * Calls POST /api/auth/forgot-password. In dev the backend prints the reset link to its console.
  */
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -11,7 +11,8 @@ import FormAlert from '../../components/auth/FormAlert'
 import Button from '../../components/common/Button'
 import { useSubmitGuard } from '../../hooks/useSubmitGuard'
 import { validateEmail } from '../../utils/validation'
-import { simulateLatency } from '../../utils/pendingBackend'
+import { requestPasswordReset } from '../../api/auth'
+import { getApiErrorMessage } from '../../api/client'
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')
@@ -29,11 +30,10 @@ export default function ForgotPassword() {
 
     void run(async () => {
       try {
-        // Phase 2: await requestPasswordReset(email.trim())
-        await simulateLatency()
+        await requestPasswordReset(email.trim())
         setSentTo(email.trim())
       } catch (err) {
-        setFormError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+        setFormError(getApiErrorMessage(err))
       }
     })
   }
@@ -60,7 +60,7 @@ export default function ForgotPassword() {
           </p>
           {import.meta.env.DEV && (
             <p className="rounded-lg border border-dashed border-line px-3 py-2 text-xs text-ink-muted">
-              Dev note: backend not connected yet. No reset link was generated.
+              Dev note: no email is sent. If the account exists, the reset link is printed in the backend console.
             </p>
           )}
           <Button
