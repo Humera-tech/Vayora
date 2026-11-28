@@ -98,7 +98,6 @@ Existing public systems in Delhi (CPCB SAMEER, SAFAR, IITM Early Warning System)
 ### Additional
 | Feature | Description |
 |---|---|
-| 🔥 **Stubble Smoke Tracker** | NASA FIRMS fire counts in Punjab/Haryana + wind direction, so users know when smoke is heading to Delhi |
 | 🏛️ **GRAP Countdown** | Predicts when Delhi will reach each GRAP stage so authorities can act early |
 | 🚶 **Safer Time & Route** | Best hours to go outside and the lower-exposure route between two points |
 | 📸 **Citizen Reporting** | Report garbage burning, construction dust and industrial smoke with photo + location; track status |
@@ -114,7 +113,6 @@ flowchart TB
     subgraph SRC["📡 Data Sources"]
         A1["CPCB / DPCC<br/>Monitoring Stations"]
         A2["Open-Meteo<br/>Weather + CAMS Forecast"]
-        A3["NASA FIRMS<br/>Fire Hotspots"]
         A4["MCD Ward<br/>Boundaries GeoJSON"]
         A5["Citizen Reports"]
     end
@@ -150,7 +148,7 @@ flowchart TB
         F3["Notifications<br/>Web Push / Telegram"]
     end
 
-    A1 & A2 & A3 --> B1 --> B2 --> C1
+    A1 & A2 --> B1 --> B2 --> C1
     A4 --> C1
     A5 --> E1
     E1 --> C2
@@ -174,8 +172,7 @@ flowchart LR
     A["Raw Station Data<br/>15-min / hourly"] --> B["Remove nulls,<br/>negatives, outliers"]
     B --> C["Resample to<br/>hourly"]
     C --> D["Merge with<br/>Weather"]
-    D --> E["Merge with<br/>Fire Counts"]
-    E --> F["Tag Season<br/>& Rain Day"]
+    D --> F["Tag Season<br/>& Rain Day"]
     F --> G["Lag & Rolling<br/>Features"]
     G --> H[("Feature Store")]
 ```
@@ -186,7 +183,7 @@ flowchart LR
 |---|---|---|
 | Summer | Mar – May | Heat, dust |
 | Monsoon | Jun – Sep | Rainfall washout |
-| Post-Monsoon | Oct – Nov | Stubble burning, falling wind speed |
+| Post-Monsoon | Oct – Nov | Crop-residue smoke, falling wind speed |
 | Winter | Dec – Feb | Low temperature, inversion, calm winds |
 
 Rain is stored as a **separate tag** (dry / light / heavy) rather than as a season.
@@ -201,7 +198,7 @@ flowchart TB
         I1["Past AQI / PM2.5 / PM10<br/>lags: 1h, 3h, 6h, 24h, 48h"]
         I2["Weather<br/>temp, humidity, wind speed,<br/>wind direction, boundary layer"]
         I3["CAMS Physical Forecast<br/>PM2.5 next 72h"]
-        I4["Stubble Smoke Index<br/>fire count × NW wind"]
+        I4["Seasonal Wind Index<br/>post-monsoon flag × NW wind"]
         I5["Calendar<br/>hour, weekday, season,<br/>festival, holiday"]
     end
 
@@ -448,7 +445,6 @@ erDiagram
 | Pollutants + weather (6 stations) | [Mendeley – Delhi Multi-Site Air-Quality](https://data.mendeley.com/datasets/bzhzr9b64v) |
 | Weather history & forecast | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) |
 | CAMS air-quality forecast | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) |
-| Farm fire hotspots | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) |
 | Ward boundaries | Delhi MCD ward GeoJSON (DataMeet / MCD) |
 | Live readings | [OpenAQ](https://openaq.org/) / [WAQI](https://aqicn.org/api/) |
 
@@ -470,7 +466,7 @@ vayora/
 │   └── requirements.txt
 ├── ml/
 │   ├── data/                    # raw / processed (gitignored)
-│   ├── ingest/                  # CPCB, Open-Meteo, FIRMS fetchers
+│   ├── ingest/                  # CPCB, Open-Meteo fetchers
 │   ├── features/                # feature engineering
 │   ├── train.py                 # LightGBM quantile training
 │   ├── interpolate.py           # station → ward estimation
@@ -503,7 +499,6 @@ vayora/
 | `GET` | `/api/alerts` | Active early-warning alerts |
 | `GET` | `/api/recommendations?ward_id=&audience=` | Audience action cards |
 | `GET` | `/api/grap` | GRAP stage countdown |
-| `GET` | `/api/stubble` | Fire counts & smoke-arrival estimate |
 | `GET` | `/api/route?from=&to=` | Route exposure comparison |
 | `GET` | `/api/trust` | Forecast vs actual metrics |
 | `POST` | `/api/reports` | Submit a pollution-source report |
@@ -518,7 +513,7 @@ vayora/
 - Python 3.11+
 - Node.js 18+
 - PostgreSQL 15+ with PostGIS
-- API key: NASA FIRMS (free). Leaflet, OpenStreetMap, Open-Meteo and OSRM need no keys.
+- No paid API keys needed: Leaflet, OpenStreetMap, Open-Meteo and OSRM are free and keyless.
 
 ### 1. Clone
 ```bash
@@ -539,7 +534,7 @@ uvicorn app.main:app --reload
 ### 3. ML pipeline
 ```bash
 cd ml
-python ingest/fetch_all.py      # download station, weather, fire data
+python ingest/fetch_all.py      # download station and weather data
 python train.py                 # train forecasting model
 python evaluate.py              # generate Trust Meter metrics
 ```
@@ -554,7 +549,6 @@ npm run dev
 ### Environment variables
 ```env
 DATABASE_URL=postgresql://user:pass@localhost:5432/vayora
-FIRMS_MAP_KEY=your_key
 TELEGRAM_BOT_TOKEN=your_token
 ```
 
@@ -563,14 +557,14 @@ TELEGRAM_BOT_TOKEN=your_token
 ## 🗓️ Roadmap
 
 - [x] Problem analysis & solution design
-- [ ] Data ingestion (CPCB, Open-Meteo, FIRMS)
+- [ ] Data ingestion (CPCB, Open-Meteo)
 - [ ] 72h quantile forecasting model
 - [ ] Ward-level interpolation
 - [ ] Alert engine + action cards
 - [ ] Trust Meter
 - [ ] Leaflet ward map dashboard
 - [ ] Citizen reporting + SOS
-- [ ] Stubble Smoke Tracker & GRAP Countdown
+- [ ] GRAP Countdown
 - [ ] Safer Time & Route
 - [ ] Hindi language support
 - [ ] WhatsApp alerts
