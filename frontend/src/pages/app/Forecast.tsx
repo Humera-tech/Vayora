@@ -6,13 +6,10 @@
  * the chart adds the Actual line, and the episode's forecast MAE is shown.
  */
 import { useState, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useStations } from '../../hooks/useStations'
 import { HISTORY_HOURS, useForecast, type ForecastBundle } from '../../hooks/useForecast'
 import { useGeolocation } from '../../hooks/useGeolocation'
-import Logo from '../../components/common/Logo'
-import ThemeToggle from '../../components/common/ThemeToggle'
 import Button from '../../components/common/Button'
 import Skeleton from '../../components/common/Skeleton'
 import AqiBadge from '../../components/common/AqiBadge'
@@ -278,8 +275,7 @@ function ForecastBody({ bundle, now, defaultRole, range, onRangeChange, view, on
 // --- Page ------------------------------------------------------------------
 
 export default function Forecast() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
+  const { user } = useAuth()
   const stations = useStations()
   const geo = useGeolocation()
   const [chosenId, setChosenId] = useState<number | null>(readStoredStation)
@@ -320,37 +316,9 @@ export default function Forecast() {
     }
   }
 
-  function handleLogout() {
-    logout()
-    navigate('/login', { replace: true })
-  }
-
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas">
-      <header className="flex items-center justify-between gap-4 border-b border-line/70 px-5 py-4 sm:px-10 sm:py-5">
-        <div className="flex items-center gap-6">
-          <Logo to="/app" />
-          <nav aria-label="Main" className="hidden items-center gap-5 text-sm sm:flex">
-            <Link to="/app" className="text-ink-muted transition-colors hover:text-ink">
-              Overview
-            </Link>
-            <span aria-current="page" className="font-medium text-ink">
-              Forecast
-            </span>
-          </nav>
-        </div>
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Button variant="ghost" onClick={handleLogout} className="h-10! px-4!">
-            Sign out
-          </Button>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
-        <Link to="/app" className="mb-6 inline-block text-sm text-ink-muted hover:text-ink sm:hidden">
-          ← Overview
-        </Link>
+    <>
+      <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
 
         {stations.loading ? (
           <div className="space-y-8">
@@ -445,6 +413,6 @@ export default function Forecast() {
           </div>
         )}
       </main>
-    </div>
+    </>
   )
 }
