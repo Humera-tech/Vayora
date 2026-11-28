@@ -79,3 +79,10 @@ export function formatAqi(v: number | null | undefined): string {
 export function formatKm(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`
 }
+
+const longDateFmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' })
+
+/** "Saturday 28 November" */
+export function formatLongDate(d: DateInput): string {
+  return longDateFmt.format(toDate(d)).replace(',', '')
+}
