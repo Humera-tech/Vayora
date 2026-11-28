@@ -92,3 +92,68 @@ export interface Reading {
   pm10: number | null
   category: AqiCategory
 }
+
+// --- Complaints (app/schemas/complaint.py) ---
+
+export type ComplaintType = 'garbage_burning' | 'construction_dust' | 'industrial_emission' | 'vehicle_smoke' | 'other'
+export type ComplaintStatus = 'received' | 'in_progress' | 'resolved' | 'rejected'
+
+export interface Complaint {
+  id: number
+  type: ComplaintType
+  description: string
+  lat: number
+  lon: number
+  address: string | null
+  nearest_station: { id: number; name: string } | null
+  status: ComplaintStatus
+  admin_note: string | null
+  created_at: string
+  updated_at: string
+  /** Relative to the API root; fetch it with the auth header (see AuthedImage). */
+  photo_url: string
+}
+
+export interface AdminComplaint extends Complaint {
+  reporter: { id: number; full_name: string; email: string }
+}
+
+// --- Dashboard (GET /stations/overview, /model/metrics, /admin/complaints/summary) ---
+
+export interface SparkPoint {
+  ts: string
+  aqi: number
+}
+
+export interface StationOverview {
+  station: Station
+  issued_at: string | null
+  mode: 'live' | 'replay'
+  /** Readings in the 24 h up to the issue time. */
+  history: SparkPoint[]
+  /** First 24 h of the forecast (P50). */
+  forecast: SparkPoint[]
+}
+
+export interface SplitMetrics {
+  rows: number | null
+  severe_hours: number | null
+  mae: number | null
+  persistence_mae: number | null
+  skill_vs_persistence: number | null
+  severe_hit_rate: number | null
+  false_alarm_rate: number | null
+  category_accuracy: number | null
+  coverage_p10_p90: number | null
+}
+
+export interface ModelMetrics {
+  available: boolean
+  trained_at?: string | null
+  test?: SplitMetrics | null
+  holdout?: SplitMetrics | null
+  calibration_k?: number | null
+  calibrated_test_coverage?: number | null
+}
+
+export type ComplaintSummary = Record<ComplaintStatus | 'total', number>
