@@ -1,10 +1,10 @@
 /**
  * Signup — name, email, password, confirm.
  * Rules: password ≥ 8 chars with at least one letter and one number; passwords must match.
- * Phase 1: UI only. Submission goes through pendingBackend() until the auth API exists (Phase 2).
+ * On success the new account is signed in and sent to /app.
  */
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import AuthCard from '../../components/auth/AuthCard'
 import TextField from '../../components/auth/TextField'
 import PasswordField from '../../components/auth/PasswordField'
@@ -13,7 +13,8 @@ import FormAlert from '../../components/auth/FormAlert'
 import Button from '../../components/common/Button'
 import { useSubmitGuard } from '../../hooks/useSubmitGuard'
 import { validateConfirm, validateEmail, validateName, validatePassword } from '../../utils/validation'
-import { pendingBackend } from '../../utils/pendingBackend'
+import { useAuth } from '../../hooks/useAuth'
+import { getApiErrorMessage } from '../../api/client'
 
 type Field = 'name' | 'email' | 'password' | 'confirm'
 type Errors = Partial<Record<Field, string | null>>
@@ -23,6 +24,8 @@ export default function Signup() {
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const { submitting, run } = useSubmitGuard()
+  const { signup } = useAuth()
+  const navigate = useNavigate()
 
   function update(field: Field, value: string) {
     setValues((v) => ({ ...v, [field]: value }))
@@ -49,10 +52,10 @@ export default function Signup() {
 
     void run(async () => {
       try {
-        // Phase 2: await signup({ name: values.name.trim(), email: values.email.trim(), password: values.password })
-        await pendingBackend()
+        await signup(values.name.trim(), values.email.trim(), values.password)
+        navigate('/app', { replace: true })
       } catch (err) {
-        setFormError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+        setFormError(getApiErrorMessage(err))
       }
     })
   }
