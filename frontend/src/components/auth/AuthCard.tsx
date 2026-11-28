@@ -1,4 +1,4 @@
-/** AuthCard — glass card with an editorial heading used by each auth form. */
+/** AuthCard — editorial heading + body + footer for each auth form (no outer container/box). */
 import type { ReactNode } from 'react'
 
 interface AuthCardProps {
@@ -11,7 +11,7 @@ interface AuthCardProps {
 
 export default function AuthCard({ eyebrow, title, subtitle, children, footer }: AuthCardProps) {
   return (
-    <section className="glass rounded-3xl border border-line/60 p-7 shadow-soft sm:p-9">
+    <section>
       <p className="eyebrow">{eyebrow}</p>
       <h2 className="mt-3 font-display text-[2.15rem] leading-tight font-medium text-ink">{title}</h2>
       {subtitle && <p className="mt-2 text-sm leading-relaxed text-ink-muted">{subtitle}</p>}
