@@ -1,5 +1,9 @@
-/**
- * useAuth — Shortcut to read AuthContext.
- * TODO (Phase 4): implement.
- */
-export {}
+/** useAuth — shortcut to read AuthContext. */
+import { useContext } from 'react'
+import { AuthContext } from '../context/authContext'
+
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>')
+  return ctx
+}
