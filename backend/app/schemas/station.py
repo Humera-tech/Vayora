@@ -16,3 +16,18 @@ class StationOut(BaseModel):
     latest_ts: datetime | None
     category: str | None
     color: str | None
+
+
+class SparkPoint(BaseModel):
+    ts: datetime
+    aqi: float
+
+
+class StationOverview(BaseModel):
+    """One dashboard tile: the station, its last 24 h of readings and next 24 h of P50."""
+
+    station: StationOut
+    issued_at: datetime | None
+    mode: str  # "live" | "replay"
+    history: list[SparkPoint]
+    forecast: list[SparkPoint]
