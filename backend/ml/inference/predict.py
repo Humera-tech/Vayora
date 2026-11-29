@@ -139,6 +139,7 @@ def write_db(t: pd.Timestamp, forecasts: dict[str, pd.DataFrame]) -> None:
         for ms in STATIONS:  # upsert, so this works even if the mock seed was never run
             st = existing.get(ms.code) or Station(code=ms.code)
             st.name, st.lat, st.lon, st.agency = ms.name, ms.lat, ms.lon, ms.agency
+            st.data_status = None  # replay: not live data
             db.add(st)
             stations[ms.code] = st
         db.flush()
