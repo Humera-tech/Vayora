@@ -1,0 +1,36 @@
+{
+  "k": 1.0525,
+  "method": "P10' = P50 - k*(P50-P10); P90' = P50 + k*(P90-P50); clipped 0-500",
+  "target_coverage": 0.8,
+  "fitted_on": "validation (core stations)",
+  "fitted_at": "2026-11-28T17:34:49+00:00",
+  "report": {
+    "validation": {
+      "rows": 180938,
+      "coverage_before": 0.7739,
+      "coverage_after": 0.8,
+      "severe_hit_before": 0.5178,
+      "severe_hit_after": 0.5178,
+      "false_alarm_before": 0.2915,
+      "false_alarm_after": 0.2915
+    },
+    "test": {
+      "rows": 181277,
+      "coverage_before": 0.7496,
+      "coverage_after": 0.7892,
+      "severe_hit_before": 0.5749,
+      "severe_hit_after": 0.5749,
+      "false_alarm_before": 0.26,
+      "false_alarm_after": 0.26
+    },
+    "holdout": {
+      "rows": 112638,
+      "coverage_before": 0.7522,
+      "coverage_after": 0.7972,
+      "severe_hit_before": 0.6107,
+      "severe_hit_after": 0.6107,
+      "false_alarm_before": 0.2441,
+      "false_alarm_after": 0.2441
+    }
+  }
+}

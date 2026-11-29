@@ -1,0 +1,375 @@
+{
+  "matched_at": "2026-11-28T22:39:53.144030+00:00",
+  "stations": {
+    "anand_vihar": {
+      "location_id": 235,
+      "name": "Anand Vihar, New Delhi - DPCC",
+      "provider": "CPCB",
+      "owner": "Delhi Pollution Control Committee",
+      "is_monitor": true,
+      "distance_m": 37,
+      "score": 194.9,
+      "sensors": {
+        "pm25": 12235610,
+        "pm10": 12235609
+      },
+      "sensor_detail": [
+        {
+          "id": 381,
+          "parameter": "pm10",
+          "datetime_last_utc": "2018-02-21T21:15:00Z"
+        },
+        {
+          "id": 384,
+          "parameter": "pm25",
+          "datetime_last_utc": "2018-02-21T21:15:00Z"
+        },
+        {
+          "id": 12235609,
+          "parameter": "pm10",
+          "datetime_last_utc": "2026-11-28T20:15:00Z"
+        },
+        {
+          "id": 12235610,
+          "parameter": "pm25",
+          "datetime_last_utc": "2026-11-28T20:15:00Z"
+        }
+      ],
+      "datetime_last_utc": "2026-11-28T20:15:00Z",
+      "name_matched": true
+    },
+    "ito": {
+      "location_id": 5613,
+      "name": "ITO, New Delhi - CPCB",
+      "provider": "CPCB",
+      "owner": "Central Pollution Control Board",
+      "is_monitor": true,
+      "distance_m": 6,
+      "score": 195.0,
+      "sensors": {
+        "pm25": 12234753,
+        "pm10": 12234752
+      },
+      "sensor_detail": [
+        {
+          "id": 14869,
+          "parameter": "pm10",
+          "datetime_last_utc": "2020-01-20T07:15:00Z"
+        },
+        {
+          "id": 14878,
+          "parameter": "pm25",
+          "datetime_last_utc": "2020-01-20T07:15:00Z"
+        },
+        {
+          "id": 12234753,
+          "parameter": "pm25",
+          "datetime_last_utc": "2026-11-28T20:00:00Z"
+        },
+        {
+          "id": 12234752,
+          "parameter": "pm10",
+          "datetime_last_utc": "2026-11-28T20:00:00Z"
+        }
+      ],
+      "datetime_last_utc": "2026-11-28T20:00:00Z",
+      "name_matched": true
+    },
+    "punjabi_bagh": {
+      "location_id": 50,
+      "name": "Punjabi Bagh, Delhi - DPCC",
+      "provider": "CPCB",
+      "owner": "Delhi Pollution Control Committee",
+      "is_monitor": true,
+      "distance_m": 5,
+      "score": 195.0,
+      "sensors": {
+        "pm25": 12234796,
+        "pm10": 12234795
+      },
+      "sensor_detail": [
+        {
+          "id": 12234796,
+          "parameter": "pm25",
+          "datetime_last_utc": "2026-11-28T20:30:00Z"
+        },
+        {
+          "id": 12234795,
+          "parameter": "pm10",
+          "datetime_last_utc": "2026-11-28T20:30:00Z"
+        },
+        {
+          "id": 395,
+          "parameter": "pm10",
+          "datetime_last_utc": "2018-02-21T21:15:00Z"
+        },
+        {
+          "id": 396,
+          "parameter": "pm25",
+          "datetime_last_utc": "2018-02-21T21:15:00Z"
+        }
+      ],
+      "datetime_last_utc": "2026-11-28T20:30:00Z",
+      "name_matched": true
+    },
+    "rk_puram": {
+      "location_id": 17,
+      "name": "R K Puram, Delhi - DPCC",
+      "provider": "CPCB",
+      "owner": "Delhi Pollution Control Committee",
+      "is_monitor": true,
+      "distance_m": 6,
+      "score": 195.0,
+      "sensors": {
+        "pm25": 12234787,
+        "pm10": 12234786
+      },
+      "sensor_detail": [
+        {
+          "id": 12234787,
+          "parameter": "pm25",
+          "datetime_last_utc": "2026-11-28T20:30:00Z"
+        },
+        {
+          "id": 12234786,
+          "parameter": "pm10",
+          "datetime_last_utc": "2026-11-28T20:30:00Z"
+        },
+        {
+          "id": 399,
+          "parameter": "pm10",
+          "datetime_last_utc": "2018-02-21T21:15:00Z"
+        },
+        {
+          "id": 35,
+          "parameter": "pm25",
+          "datetime_last_utc": "2018-02-21T21:15:00Z"
+        }
+      ],
+      "datetime_last_utc": "2026-11-28T20:30:00Z",
+      "name_matched": true
+    },
+    "dwarka_sec8": {
+      "location_id": 6931,
+      "name": "Dwarka-Sector 8, Delhi - DPCC",
+      "provider": "CPCB",
+      "owner": "Delhi Pollution Control Committee",
+      "is_monitor": true,
+      "distance_m": 3,
+      "score": 195.0,
+      "sensors": {
+        "pm25": 12235020,
+        "pm10": 12235019
+      },
+      "sensor_detail": [
+        {
+          "id": 12235019,
+          "parameter": "pm10",
+          "datetime_last_utc": "2026-11-28T20:15:00Z"
+        },
+        {
+          "id": 12235020,
+          "parameter": "pm25",
+          "datetime_last_utc": "2026-11-28T20:15:00Z"
+        },
+        {
+          "id": 20150,
+          "parameter": "pm25",
+          "datetime_last_utc": "2022-10-31T00:45:00Z"
+        },
+        {
+          "id": 19906,
+          "parameter": "pm10",
+          "datetime_last_utc": "2022-10-31T00:45:00Z"
+        }
+      ],
+      "datetime_last_utc": "2026-11-28T20:15:00Z",
+      "name_matched": true
+    },
+    "rohini": {
+      "location_id": 10831,
+      "name": "Rohini, Delhi - DPCC",
+      "provider": "CPCB",
+      "owner": "Delhi Pollution Control Committee",
+      "is_monitor": true,
+      "distance_m": 4,
+      "score": 195.0,
+      "sensors": {
+        "pm25": 12235092,
+        "pm10": 12235091
+      },
+      "sensor_detail": [
+        {
+          "id": 12235091,
+          "parameter": "pm10",
+          "datetime_last_utc": "2026-11-28T20:30:00Z"
+        },
+        {
+          "id": 12235092,
+          "parameter": "pm25",
+          "datetime_last_utc": "2026-11-28T20:30:00Z"
+        },
+        {
+          "id": 36399,
+          "parameter": "pm25",
+          "datetime_last_utc": "2022-10-31T00:45:00Z"
+        },
+        {
+          "id": 36382,
+          "parameter": "pm10",
+          "datetime_last_utc": "2022-10-31T00:45:00Z"
+        }
+      ],
+      "datetime_last_utc": "2026-11-28T20:30:00Z",
+      "name_matched": true
+    },
+    "lodhi_road": {
+      "location_id": 11607,
+      "name": "Lodhi Road, Delhi - IITM",
+      "provider": "CPCB",
+      "owner": "Indian Institute of Tropical Meteorology",
+      "is_monitor": true,
+      "distance_m": 672,
+      "score": 192.8,
+      "sensors": {
+        "pm25": 12236376,
+        "pm10": 12236375
+      },
+      "sensor_detail": [
+        {
+          "id": 12236375,
+          "parameter": "pm10",
+          "datetime_last_utc": "2026-11-28T20:15:00Z"
+        },
+        {
+          "id": 12236376,
+          "parameter": "pm25",
+          "datetime_last_utc": "2026-11-28T20:15:00Z"
+        },
+        {
+          "id": 39434,
+          "parameter": "pm10",
+          "datetime_last_utc": "2022-08-02T09:30:00Z"
+        },
+        {
+          "id": 39433,
+          "parameter": "pm25",
+          "datetime_last_utc": "2022-08-02T09:30:00Z"
+        }
+      ],
+      "datetime_last_utc": "2026-11-28T20:15:00Z",
+      "name_matched": true
+    },
+    "mandir_marg": {
+      "location_id": 6358,
+      "name": "Mandir Marg, New Delhi - DPCC",
+      "provider": "CPCB",
+      "owner": "Delhi Pollution Control Committee",
+      "is_monitor": true,
+      "distance_m": 5,
+      "score": 195.0,
+      "sensors": {
+        "pm25": 12234778,
+        "pm10": 12234777
+      },
+      "sensor_detail": [
+        {
+          "id": 12234777,
+          "parameter": "pm10",
+          "datetime_last_utc": "2026-11-28T20:15:00Z"
+        },
+        {
+          "id": 12234778,
+          "parameter": "pm25",
+          "datetime_last_utc": "2026-11-28T20:15:00Z"
+        },
+        {
+          "id": 17770,
+          "parameter": "pm25",
+          "datetime_last_utc": "2022-10-31T00:45:00Z"
+        },
+        {
+          "id": 17775,
+          "parameter": "pm10",
+          "datetime_last_utc": "2022-10-31T00:45:00Z"
+        }
+      ],
+      "datetime_last_utc": "2026-11-28T20:15:00Z",
+      "name_matched": true
+    },
+    "jahangirpuri": {
+      "location_id": 8235,
+      "name": "Jahangirpuri, Delhi - DPCC",
+      "provider": "CPCB",
+      "owner": "Delhi Pollution Control Committee",
+      "is_monitor": true,
+      "distance_m": 4,
+      "score": 195.0,
+      "sensors": {
+        "pm25": 12235029,
+        "pm10": 12235028
+      },
+      "sensor_detail": [
+        {
+          "id": 12235028,
+          "parameter": "pm10",
+          "datetime_last_utc": "2026-11-28T20:15:00Z"
+        },
+        {
+          "id": 12235029,
+          "parameter": "pm25",
+          "datetime_last_utc": "2026-11-28T20:15:00Z"
+        },
+        {
+          "id": 23997,
+          "parameter": "pm25",
+          "datetime_last_utc": "2022-10-31T00:45:00Z"
+        },
+        {
+          "id": 23996,
+          "parameter": "pm10",
+          "datetime_last_utc": "2022-10-31T00:45:00Z"
+        }
+      ],
+      "datetime_last_utc": "2026-11-28T20:15:00Z",
+      "name_matched": true
+    },
+    "okhla_phase2": {
+      "location_id": 8239,
+      "name": "Okhla Phase-2, Delhi - DPCC",
+      "provider": "CPCB",
+      "owner": "Delhi Pollution Control Committee",
+      "is_monitor": true,
+      "distance_m": 5,
+      "score": 195.0,
+      "sensors": {
+        "pm25": 12235074,
+        "pm10": 12235073
+      },
+      "sensor_detail": [
+        {
+          "id": 12235073,
+          "parameter": "pm10",
+          "datetime_last_utc": "2026-11-28T20:30:00Z"
+        },
+        {
+          "id": 12235074,
+          "parameter": "pm25",
+          "datetime_last_utc": "2026-11-28T20:30:00Z"
+        },
+        {
+          "id": 24007,
+          "parameter": "pm25",
+          "datetime_last_utc": "2022-10-31T00:45:00Z"
+        },
+        {
+          "id": 24011,
+          "parameter": "pm10",
+          "datetime_last_utc": "2022-10-31T00:45:00Z"
+        }
+      ],
+      "datetime_last_utc": "2026-11-28T20:30:00Z",
+      "name_matched": true
+    }
+  }
+}
