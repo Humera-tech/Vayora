@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",
         env_file_encoding="utf-8",
-        extra="ignore",  # .env also holds keys for later phases (FIRMS, Telegram, ...)
+        extra="ignore",  # unknown keys in .env are ignored
     )
 
     DATABASE_URL: str
@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     # Base URL used to build the password-reset link.
     FRONTEND_URL: str = "http://localhost:5173"
     PASSWORD_RESET_EXPIRE_MINUTES: int = 30
+    # Live data: when true, the API refreshes OpenAQ data + the forecast every hour at :10.
+    LIVE_MODE: bool = False
+    # OpenAQ v3 key (read by ml.ingest.openaq_live; listed here for documentation).
+    OPENAQ_API_KEY: str | None = None
 
     @field_validator("FRONTEND_URL")
     @classmethod
