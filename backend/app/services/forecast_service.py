@@ -62,6 +62,7 @@ def station_out(station: Station, reading: Reading | None) -> StationOut:
         latest_ts=reading.ts if reading else None,
         category=aqi_category(reading.aqi) if reading else None,
         color=aqi_color(reading.aqi) if reading else None,
+        data_status=station.data_status,
     )
 
 
