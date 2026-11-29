@@ -2,18 +2,29 @@
  * RiskStrip — the next 72 hours as thin segments coloured by the P50 category.
  * Day labels sit at IST midnights; the risk window is raised and bracketed.
  * Hover or focus + ←/→ shows the hour and AQI.
+ * Optional `highlights` outline time windows (soft green = good, red = avoid), used by
+ * Plan your day.
  */
 import { useState, type KeyboardEvent } from 'react'
 import type { ForecastPoint, RiskWindow } from '../../types'
 import { AQI_COLORS } from '../../utils/aqiColors'
 import { formatDayTime, formatPercent, formatWeekday, istHour } from '../../utils/formatters'
 
+export interface StripHighlight {
+  start: string
+  /** Exclusive. */
+  end: string
+  tone: 'good' | 'bad'
+  label?: string
+}
+
 interface RiskStripProps {
   points: ForecastPoint[]
   risk: RiskWindow | null
+  highlights?: StripHighlight[]
 }
 
-export default function RiskStrip({ points, risk }: RiskStripProps) {
+export default function RiskStrip({ points, risk, highlights = [] }: RiskStripProps) {
   const [hover, setHover] = useState<number | null>(null)
   const n = points.length
   if (n === 0) return null
@@ -77,6 +88,30 @@ export default function RiskStrip({ points, risk }: RiskStripProps) {
             )
           })}
         </div>
+
+        {/* Highlighted windows (Plan your day) */}
+        {highlights.map((h) => {
+          const s = Date.parse(h.start)
+          const e = Date.parse(h.end)
+          const idx = points.map((p, i) => (Date.parse(p.target_ts) >= s && Date.parse(p.target_ts) < e ? i : -1)).filter((i) => i >= 0)
+          if (idx.length === 0) return null
+          return (
+            <div
+              key={`${h.tone}-${h.start}`}
+              aria-hidden="true"
+              title={h.label}
+              className="pointer-events-none absolute rounded-[3px] border-2"
+              style={{
+                top: 'calc(2.25rem - 5px)',
+                height: 'calc(1.5rem + 10px)',
+                left: `calc(${(idx[0] / n) * 100}% - 3px)`,
+                width: `calc(${((idx[idx.length - 1] - idx[0] + 1) / n) * 100}% + 6px)`,
+                borderColor: h.tone === 'good' ? 'var(--v-success)' : 'var(--v-danger)',
+                backgroundColor: h.tone === 'good' ? 'color-mix(in srgb, var(--v-success) 12%, transparent)' : 'color-mix(in srgb, var(--v-danger) 10%, transparent)',
+              }}
+            />
+          )
+        })}
 
         {/* Risk window bracket */}
         {risk && riskIdx.length > 0 && (
