@@ -117,10 +117,21 @@ class FeatureContext:
 
 
 def load_context() -> FeatureContext:
+    """Training/replay context: the processed 2017–2025 AQI and archive weather."""
     aqi = pd.read_parquet(AQI_PATH, columns=["station_code", "ts_ist", "aqi"])
     weather = pd.read_parquet(WEATHER_PATH)
-    grid = _grid()
+    return make_context(aqi, weather, _grid())
 
+
+def make_context(aqi: pd.DataFrame, weather: pd.DataFrame, grid: pd.DatetimeIndex) -> FeatureContext:
+    """Build a FeatureContext from any AQI + weather frames on any hourly IST grid.
+
+    aqi:     station_code, ts_ist (naive IST, hour-ending), aqi
+    weather: station_code, ts_ist and the WEATHER_VARS columns
+    Used by training (2017–2025 grid) and live inference (last days + 72 h ahead), so
+    both build features with exactly the same code.
+    """
+    grid = pd.DatetimeIndex(grid, name="ts_ist")
     wide = (
         aqi.pivot_table(index="ts_ist", columns="station_code", values="aqi", aggfunc="first")
         .reindex(index=grid, columns=STATION_CODES)
