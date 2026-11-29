@@ -21,12 +21,22 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     id: 'overview',
     label: 'Overview',
-    items: [{ to: '/app', label: 'Dashboard', icon: 'dashboard', end: true, keywords: 'home briefing' }],
+    items: [
+      { to: '/app', label: 'Dashboard', icon: 'dashboard', end: true, keywords: 'home briefing' },
+      { to: '/app/alerts', label: 'Alerts', icon: 'bell', keywords: 'warning severe very poor notification' },
+      { to: '/app/exposure', label: 'My exposure', icon: 'exposure', keywords: 'breathe cigarettes pm2.5 health dose profile' },
+    ],
   },
   {
     id: 'forecast',
     label: 'Forecast',
-    items: [{ to: '/app/forecast', label: '72-hour forecast', icon: 'forecast', keywords: 'aqi chart stations' }],
+    items: [
+      { to: '/app/forecast', label: '72-hour forecast', icon: 'forecast', keywords: 'aqi chart stations' },
+      { to: '/app/map', label: 'Live AQI map', icon: 'map', keywords: 'surface interpolation delhi stations' },
+      { to: '/app/plan', label: 'Plan your day', icon: 'plan', keywords: 'best time outdoor walk jog kids event schedule when' },
+      { to: '/app/route', label: 'Safer route', icon: 'route', keywords: 'directions commute exposure cleanest path travel' },
+      { to: '/app/trust', label: 'Trust meter', icon: 'trust', keywords: 'accuracy model metrics mae skill' },
+    ],
   },
   {
     id: 'community',
@@ -45,7 +55,11 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     id: 'admin',
     label: 'Admin console',
     adminOnly: true,
-    items: [{ to: '/app/admin/complaints', label: 'Manage complaints', icon: 'admin', keywords: 'review moderate' }],
+    items: [
+      { to: '/app/admin/complaints', label: 'Manage complaints', icon: 'admin', keywords: 'review moderate' },
+      { to: '/app/admin/grap', label: 'GRAP countdown', icon: 'grap', keywords: 'stage caqm graded response action plan measures' },
+      { to: '/app/admin/hotspots', label: 'Hotspots', icon: 'hotspot', keywords: 'ranking risk priority enforcement actions' },
+    ],
   },
 ]
 
