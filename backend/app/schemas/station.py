@@ -16,6 +16,8 @@ class StationOut(BaseModel):
     latest_ts: datetime | None
     category: str | None
     color: str | None
+    # Live pipeline status: "live" | "stale" | "no_data"; null = not live data (seed/replay).
+    data_status: str | None = None
 
 
 class SparkPoint(BaseModel):
