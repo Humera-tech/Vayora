@@ -24,6 +24,8 @@
   --v-success: #a9b88f;
   /* Muted gold for the forecast P50 line and band. */
   --v-gold: #c9a86a;
+  /* SOS red: used ONLY on SOS elements (dark enough for white text, ~6:1). */
+  --v-sos: #d63c42;
   color-scheme: dark;
 }
 
@@ -32,7 +34,8 @@
   --v-bg-primary: #eae1d4;
   --v-surface: #dfd0b8;
   --v-accent: #948979;
-  --v-accent-2: #b8a58d;
+  /* Darker than the dark theme's so text in this colour stays readable (~4.5:1). */
+  --v-accent-2: #7d684d;
   --v-text: #222831;
   --v-text-2: #625f59;
   --v-border: #d4c8b8;
@@ -43,6 +46,7 @@
   --v-danger: #a6452f;
   --v-success: #5f6f45;
   --v-gold: #9a7a3e;
+  --v-sos: #c8323a;
   color-scheme: light;
 }
 
@@ -60,6 +64,7 @@
   --color-danger: var(--v-danger);
   --color-success: var(--v-success);
   --color-gold: var(--v-gold);
+  --color-sos: var(--v-sos);
 
   --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -96,6 +101,34 @@
   }
 }
 
+/* AQI map: soft interpolated surface + station value markers. */
+.aqi-surface {
+  image-rendering: auto;
+  filter: blur(6px);
+}
+.aqi-marker {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid var(--v-bg-main);
+  box-shadow: 0 2px 10px -2px rgb(0 0 0 / 0.45);
+  font: 600 11px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  transition: transform 150ms ease;
+}
+.aqi-marker.is-selected {
+  outline: 2px solid var(--v-gold);
+  outline-offset: 2px;
+  transform: scale(1.12);
+}
+.leaflet-marker-icon:focus-visible .aqi-marker {
+  outline: 2px solid var(--v-accent-2);
+  outline-offset: 2px;
+}
+
 /* Leaflet: blend the map chrome into the theme. */
 .leaflet-container {
   font-family: inherit;
@@ -108,6 +141,62 @@
 }
 .leaflet-container .leaflet-control-attribution a {
   color: var(--v-text-2);
+}
+/* Safer route: alternatives in grey, the cleanest in gold (CSS beats Leaflet's stroke attribute). */
+.vy-route {
+  stroke: var(--v-text-2);
+  stroke-opacity: 0.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+.vy-route-clean {
+  stroke: var(--v-gold);
+  stroke-opacity: 1;
+}
+.route-pin {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid var(--v-bg-main);
+  box-shadow: 0 2px 10px -2px rgb(0 0 0 / 0.45);
+  font: 600 12px/1 var(--font-sans);
+  color: var(--v-bg-main);
+}
+.route-pin-from {
+  background: var(--v-text);
+}
+.route-pin-to {
+  background: var(--v-gold);
+}
+
+/* Admin complaint layer: type icon on a status-coloured disc. */
+.complaint-pin {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid var(--v-bg-main);
+  box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.45);
+  color: var(--v-bg-main);
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--v-bg-primary);
+  color: var(--v-text);
+}
+.leaflet-popup-content a {
+  color: var(--v-text);
+}
+
+/* OSM fallback in dark mode: darken the tile pane only (markers/overlays untouched). */
+.vy-osm-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
 }
 
 @keyframes v-fade-up {
@@ -166,6 +255,303 @@
     animation: none;
   }
   .animate-pulse-ring {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Landing page (components/landing). Everything is scoped to .landing  */
+/* and switched off under prefers-reduced-motion (see the end).         */
+/* ------------------------------------------------------------------ */
+@property --haze {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+
+:root,
+[data-theme="dark"] {
+  --lp-haze-cool: #2b2e33;
+  --lp-haze-warm: #7c6247;
+}
+[data-theme="light"] {
+  --lp-haze-cool: #efe7da;
+  --lp-haze-warm: #cfb48c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Generic fade-up: 12px, 600ms ease-out. */
+.lp-fade {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 600ms ease-out, transform 600ms ease-out;
+}
+.lp-fade.is-in {
+  opacity: 1;
+  transform: none;
+}
+@keyframes lp-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.lp-enter {
+  animation: lp-enter 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* --- Hero: skyline, haze, veil ------------------------------------- */
+.lp-hero {
+  --lift: 0;
+  --lp-tint: color-mix(in srgb, var(--lp-haze-warm) calc(var(--haze) * 100%), var(--lp-haze-cool));
+  transition: --haze 1.6s ease;
+}
+.lp-sky {
+  transform: scale(calc(1.06 - var(--lift) * 0.05));
+  will-change: transform;
+}
+.lp-sky-soft {
+  filter: blur(5px) saturate(0.85);
+  transform: scale(1.07);
+  opacity: calc(0.35 + var(--haze) * 0.65 - var(--lift));
+  will-change: opacity;
+}
+.lp-haze-layer {
+  position: absolute;
+  inset: -12%;
+  opacity: calc((0.3 + var(--haze) * 0.7) * (1 - var(--lift) * 0.9));
+  transform: translate3d(0, calc(var(--lift) * -80px), 0);
+  will-change: opacity, transform;
+}
+.lp-haze-layer > div {
+  position: absolute;
+  inset: 0;
+  filter: blur(38px);
+}
+.lp-haze-1 > div {
+  background: radial-gradient(55% 32% at 28% 72%, color-mix(in srgb, var(--lp-tint) 90%, transparent), transparent 72%);
+  animation: lp-drift-a 46s ease-in-out infinite alternate;
+}
+.lp-haze-2 > div {
+  background: radial-gradient(48% 30% at 74% 58%, color-mix(in srgb, var(--lp-tint) 80%, transparent), transparent 70%);
+  animation: lp-drift-b 58s ease-in-out infinite alternate;
+}
+.lp-haze-3 > div {
+  background: linear-gradient(to top, color-mix(in srgb, var(--lp-tint) 70%, transparent) 0%, transparent 62%);
+  animation: lp-drift-c 70s ease-in-out infinite alternate;
+}
+@keyframes lp-drift-a {
+  from {
+    transform: translate3d(-5%, 0, 0);
+  }
+  to {
+    transform: translate3d(5%, -2%, 0);
+  }
+}
+@keyframes lp-drift-b {
+  from {
+    transform: translate3d(4%, 1%, 0);
+  }
+  to {
+    transform: translate3d(-6%, -1%, 0);
+  }
+}
+@keyframes lp-drift-c {
+  from {
+    transform: translate3d(0, 2%, 0);
+  }
+  to {
+    transform: translate3d(0, -2%, 0);
+  }
+}
+.lp-veil {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--v-bg-main) 55%, transparent) 0%, transparent 18%, transparent 62%, var(--v-bg-main) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--v-bg-main) 78%, transparent) 0%, color-mix(in srgb, var(--v-bg-main) 40%, transparent) 48%, transparent 78%);
+}
+@media (max-width: 1023px) {
+  .lp-veil {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--v-bg-main) 70%, transparent) 0%, color-mix(in srgb, var(--v-bg-main) 50%, transparent) 45%, var(--v-bg-main) 100%);
+  }
+}
+.lp-ring-arc {
+  transition: stroke-dasharray 900ms ease, stroke 600ms ease;
+}
+
+/* Ticker: two copies scroll left forever; pause on hover/focus/off-screen. */
+@keyframes lp-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.lp-ticker {
+  background: color-mix(in srgb, var(--v-bg-main) 45%, transparent);
+}
+.lp-ticker-track {
+  animation: lp-ticker 70s linear infinite;
+}
+.lp-ticker:hover .lp-ticker-track,
+.lp-ticker:focus-within .lp-ticker-track {
+  animation-play-state: paused;
+}
+
+/* Off-screen sections pause their loops. */
+.is-paused .lp-haze-layer > div,
+.is-paused .lp-ticker-track,
+.lp-ticker.is-paused .lp-ticker-track,
+.is-paused .lp-ping {
+  animation-play-state: paused;
+}
+
+/* --- Problem: pills split out, connectors draw ---------------------- */
+.lp-split {
+  opacity: 0;
+  transform: translateX(-18px);
+  transition: opacity 700ms ease-out, transform 700ms ease-out;
+}
+.lp-split.is-in {
+  opacity: 1;
+  transform: none;
+}
+.lp-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1100ms ease-out;
+}
+.lp-draw.is-in {
+  stroke-dashoffset: 0;
+}
+.lp-draw-slow {
+  transition-duration: 2200ms;
+}
+.lp-draw-late {
+  transition-delay: 700ms;
+}
+
+/* --- How it works ---------------------------------------------------- */
+@keyframes lp-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+.lp-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lp-ping 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.lp-band {
+  opacity: 0;
+  transition: opacity 1200ms ease-out 500ms;
+}
+.lp-band.is-in {
+  opacity: 0.18;
+}
+.lp-band-solid {
+  opacity: 0;
+  transition: opacity 600ms ease-out 2400ms;
+}
+.lp-band-solid.is-in {
+  opacity: 1;
+}
+.lp-seg {
+  opacity: 0.12;
+  transform: scaleY(0.35);
+  transform-origin: bottom;
+  transition: opacity 400ms ease-out, transform 400ms ease-out;
+}
+.lp-seg.is-in {
+  opacity: 1;
+  transform: none;
+}
+.lp-window {
+  opacity: 0;
+  transition: opacity 600ms ease-out 1300ms;
+}
+.lp-window.is-in {
+  opacity: 1;
+}
+.lp-fan {
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 600ms ease-out;
+  opacity: 0.6;
+}
+.lp-fan-0 {
+  transform: translate(-3%, 6px) rotate(-1.5deg);
+  z-index: 1;
+}
+.lp-fan-1 {
+  transform: translate(0, 0);
+  z-index: 3;
+}
+.lp-fan-2 {
+  transform: translate(3%, 6px) rotate(1.5deg);
+  z-index: 2;
+}
+.lp-fan.is-in {
+  opacity: 1;
+}
+.lp-fan-0.is-in {
+  transform: translate(-36%, 22px) rotate(-7deg);
+}
+.lp-fan-1.is-in {
+  transform: translate(0, -26px);
+}
+.lp-fan-2.is-in {
+  transform: translate(36%, 22px) rotate(7deg);
+}
+.lp-rail-fill {
+  transition: height 600ms ease-out;
+}
+
+/* --- Proof ------------------------------------------------------------ */
+.lp-bar {
+  transform-origin: left;
+  transition: transform 1300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* --- Closing: the clear skyline -------------------------------------- */
+.lp-clear-veil {
+  background:
+    radial-gradient(60% 45% at 50% 50%, color-mix(in srgb, var(--v-bg-main) 55%, transparent), transparent 75%),
+    linear-gradient(180deg, var(--v-bg-main) 0%, transparent 22%, transparent 72%, var(--v-bg-main) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing *,
+  .landing *::before,
+  .landing *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .lp-sky {
+    transform: none;
+  }
+  .lp-sky-soft {
+    display: none;
+  }
+  .lp-haze-layer {
+    transform: none;
+  }
+  .lp-ticker {
+    overflow-x: auto;
+  }
+  .lp-ticker-track > [aria-hidden="true"] {
     display: none;
   }
 }
