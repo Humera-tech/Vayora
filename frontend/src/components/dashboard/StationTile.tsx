@@ -4,6 +4,7 @@
  */
 import type { StationOverview } from '../../types'
 import { AQI_COLORS } from '../../utils/aqiColors'
+import { isInactive } from '../../utils/dataStatus'
 
 const W = 132
 const H = 34
@@ -44,12 +45,14 @@ function Sparkline({ o }: { o: StationOverview }) {
 
 export default function StationTile({ o, selected, onOpen }: { o: StationOverview; selected: boolean; onOpen: () => void }) {
   const { station } = o
-  const color = station.category ? AQI_COLORS[station.category] : null
+  const inactive = isInactive(station)
+  const aqi = inactive ? null : station.latest_aqi
+  const color = !inactive && station.category ? AQI_COLORS[station.category] : null
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${station.name}: ${station.latest_aqi != null ? `AQI ${station.latest_aqi}, ${station.category}` : 'no recent data'}. Open forecast.`}
+      aria-label={`${station.name}: ${aqi != null ? `AQI ${aqi}, ${station.category}` : 'no recent data'}. Open forecast.`}
       className={[
         'group flex cursor-pointer flex-col rounded-2xl border bg-base/50 p-4 text-left shadow-soft transition-colors',
         selected ? 'border-accent-soft' : 'border-line/70 hover:border-accent',
@@ -59,9 +62,9 @@ export default function StationTile({ o, selected, onOpen }: { o: StationOvervie
         <span className="truncate text-sm font-medium text-ink">{station.name}</span>
         <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full ring-1 ring-ink/15" style={{ backgroundColor: color ?? 'var(--v-border)' }} />
       </span>
-      {station.latest_aqi != null ? (
+      {aqi != null ? (
         <span className="mt-1 flex items-baseline gap-2">
-          <span className="font-display text-3xl leading-none text-ink tabular-nums">{station.latest_aqi}</span>
+          <span className="font-display text-3xl leading-none text-ink tabular-nums">{aqi}</span>
           <span className="truncate text-xs text-ink-muted">{station.category}</span>
         </span>
       ) : (
