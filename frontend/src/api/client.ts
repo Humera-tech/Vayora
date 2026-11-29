@@ -68,7 +68,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && sentToken) {
       tokenStorage.clear()
       if (onUnauthorized) onUnauthorized()
-      else if (window.location.pathname !== '/login') window.location.replace('/login')
+      else if (window.location.pathname.startsWith('/app')) window.location.replace('/login')
     }
     return Promise.reject(error)
   },
