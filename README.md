@@ -145,7 +145,7 @@ flowchart TB
     subgraph UI["💻 Presentation Layer"]
         F1["React Dashboard"]
         F2["Leaflet Map<br/>Ward Layer"]
-        F3["Notifications<br/>Web Push / Telegram"]
+        F3["Notifications<br/>Browser notifications / SOS via WhatsApp & SMS"]
     end
 
     A1 & A2 --> B1 --> B2 --> C1
@@ -261,7 +261,7 @@ sequenceDiagram
         R->>A: Risk event (ward, time, probability)
         A->>RE: Request audience actions
         RE-->>A: Action cards
-        A->>U: Push / Telegram / Dashboard alert
+        A->>U: Browser notification / Dashboard alert
     else Below threshold
         R-->>S: No alert
     end
@@ -423,13 +423,13 @@ erDiagram
 |---|---|
 | Frontend | React + TypeScript + Vite + Tailwind CSS |
 | Charts | Recharts |
-| Maps | Leaflet (react-leaflet) + OpenStreetMap / CARTO tiles, ward polygons via GeoJSON |
+| Maps | Leaflet (react-leaflet) + Esri Canvas tiles (OpenStreetMap fallback), ward polygons via GeoJSON |
 | Backend | FastAPI (Python), SQLAlchemy, Pydantic |
 | Database | PostgreSQL + PostGIS extension |
 | ML / Forecasting | LightGBM (quantile regression), scikit-learn, pandas, NumPy, joblib |
 | Spatial | GeoPandas, Shapely, SciPy (IDW interpolation) |
 | Scheduling | APScheduler (hourly data fetch + forecast runs) |
-| Notifications | Telegram Bot API, Web Push |
+| Notifications | Browser Notification API (in-app); SOS via WhatsApp / SMS links sent from the user's phone |
 | Routing | OSRM (free routing API) |
 | Deployment | Docker, Vercel (frontend), Render / Railway (backend + DB) |
 
@@ -549,7 +549,6 @@ npm run dev
 ### Environment variables
 ```env
 DATABASE_URL=postgresql://user:pass@localhost:5432/vayora
-TELEGRAM_BOT_TOKEN=your_token
 ```
 
 ---
