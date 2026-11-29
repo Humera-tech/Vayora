@@ -1,7 +1,7 @@
 /** TypeIcon — line icon for a complaint type (inherits the current text colour). */
 import type { ComplaintType } from '../../types'
 
-const PATHS: Record<ComplaintType, string[]> = {
+export const TYPE_ICON_PATHS: Record<ComplaintType, string[]> = {
   // flame
   garbage_burning: [
     'M12 3c.5 3-2.5 4.5-2.5 7.5A2.5 2.5 0 0 0 12 13c1.4 0 2.5-1.1 2.5-2.5 0-.6-.2-1.2-.5-1.7 2.2 1.2 4 3.6 4 6.2a6 6 0 0 1-12 0c0-4.5 4-7 6-12Z',
@@ -35,7 +35,7 @@ export default function TypeIcon({ type, size = 22, className = '' }: { type: Co
       aria-hidden="true"
       className={className}
     >
-      {PATHS[type].map((d) => (
+      {TYPE_ICON_PATHS[type].map((d) => (
         <path key={d} d={d} />
       ))}
     </svg>
