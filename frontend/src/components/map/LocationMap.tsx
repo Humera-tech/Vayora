@@ -1,15 +1,15 @@
 /**
  * LocationMap — small Leaflet map with one pin.
  * Editable (onChange given): tap the map to place the pin, drag it to adjust.
- * Read-only: just shows the pin. Tiles follow the app theme (CARTO dark/light).
+ * Read-only: just shows the pin. Tiles follow the app theme (see BaseTiles).
  * `focus` re-centres the map when it changes (e.g. after "Use my location"), so
  * dragging the pin doesn't make the map jump.
  */
 import { useEffect } from 'react'
 import type { LeafletEventHandlerFnMap } from 'leaflet'
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
-import { useTheme } from '../../hooks/useTheme'
-import { DELHI_CENTER, TILE_ATTRIBUTION, TILE_URLS } from './leafletSetup'
+import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet'
+import { DELHI_CENTER } from './leafletSetup'
+import BaseTiles from './BaseTiles'
 
 export interface LatLon {
   lat: number
@@ -39,7 +39,6 @@ function FocusOn({ target }: { target: LatLon | null | undefined }) {
 }
 
 export default function LocationMap({ position, onChange, focus, className = '' }: LocationMapProps) {
-  const { theme } = useTheme()
   const editable = Boolean(onChange)
   const handlers: LeafletEventHandlerFnMap = {
     dragend: (e) => {
@@ -49,7 +48,7 @@ export default function LocationMap({ position, onChange, focus, className = '' 
   }
 
   return (
-    <div className={`overflow-hidden rounded-xl border border-line ${className}`}>
+    <div className={`isolate overflow-hidden rounded-xl border border-line ${className}`}>
       <MapContainer
         center={position ? [position.lat, position.lon] : DELHI_CENTER}
         zoom={position ? PIN_ZOOM : 11}
@@ -57,8 +56,7 @@ export default function LocationMap({ position, onChange, focus, className = '' 
         className="h-full w-full"
         attributionControl
       >
-        {/* key: remount on theme change so the tile set swaps cleanly */}
-        <TileLayer key={theme} url={TILE_URLS[theme]} attribution={TILE_ATTRIBUTION} subdomains="abcd" maxZoom={20} />
+        <BaseTiles />
         {position && (
           <Marker
             position={[position.lat, position.lon]}
