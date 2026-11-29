@@ -69,7 +69,7 @@ def _station_names(db: Session, complaints: Iterable[Complaint]) -> dict[int, st
     ids = {c.nearest_station_id for c in complaints if c.nearest_station_id is not None}
     if not ids:
         return {}
-    return dict(db.execute(select(Station.id, Station.name).where(Station.id.in_(ids))).tuples())
+    return dict(db.execute(select(Station.id, Station.name).where(Station.id.in_(ids))).all())
 
 
 def _fields(c: Complaint, names: dict[int, str]) -> dict:
