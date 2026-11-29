@@ -16,6 +16,9 @@ Units: temperature °C, humidity %, wind speed m/s, wind direction °, precipita
 (sum over the preceding hour), surface pressure hPa, boundary layer height m.
 Open-Meteo's default model grid is ~0.1° (~10 km), so nearby stations can share values.
 No API key is needed.
+
+Live: fetch_forecast() calls the Open-Meteo FORECAST API instead (past 3 days + next
+72 h, same variables/units), for ml.inference.predict_live.
 """
 import argparse
 import json
@@ -23,6 +26,7 @@ import time
 from datetime import date
 
 import httpx
+import numpy as np
 import pandas as pd
 
 from ml.stations import PROCESSED_DIR, STATIONS, WEATHER_RAW_DIR, MlStation
@@ -164,6 +168,89 @@ def print_summary(df: pd.DataFrame, skipped: set[str]) -> None:
     print(f"Variables: {', '.join(value_cols)}")
     if skipped:
         print(f"NOT AVAILABLE (skipped): {', '.join(sorted(skipped))}")
+
+
+# --- Live: Open-Meteo FORECAST API (used by ml.inference.predict_live) ------------------
+
+FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+LIVE_WEATHER_OUTPUT = PROCESSED_DIR / "live_weather_hourly.parquet"
+
+
+def _get_forecast(client: httpx.Client, station: MlStation, variables: list[str], past_days: int, forecast_days: int) -> dict:
+    """One station's forecast payload, with the same retry/backoff policy as the archive."""
+    params = {
+        "latitude": station.lat,
+        "longitude": station.lon,
+        "hourly": ",".join(variables),
+        "timezone": TIMEZONE,
+        "wind_speed_unit": "ms",
+        "past_days": past_days,
+        "forecast_days": forecast_days,
+    }
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        wait = BACKOFF_SECONDS * 2 ** (attempt - 1)
+        try:
+            resp = client.get(FORECAST_URL, params=params)
+        except httpx.HTTPError as exc:
+            reason = f"{type(exc).__name__}: {exc}"
+        else:
+            if resp.status_code == 200:
+                payload = resp.json()
+                if _valid_payload(payload, variables):
+                    return payload
+                reason = "incomplete response"
+            elif resp.status_code == 400:
+                bad = [v for v in OPTIONAL if v in variables and v in resp.text]
+                if bad:
+                    raise VariableRejected(bad[0])
+                raise RuntimeError(f"{station.code} forecast: HTTP 400 {resp.text[:300]}")
+            elif resp.status_code == 429:
+                reason = "rate limited (429)"
+                wait = max(wait, 60)
+            else:
+                reason = f"HTTP {resp.status_code}"
+        if attempt == MAX_ATTEMPTS:
+            raise RuntimeError(f"{station.code} forecast: giving up after {MAX_ATTEMPTS} attempts ({reason})")
+        print(f"    {station.code} forecast: {reason}; retrying in {wait}s ({attempt}/{MAX_ATTEMPTS - 1})")
+        time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
+def fetch_forecast(stations=STATIONS, past_days: int = 3, forecast_days: int = 5, save: bool = True) -> pd.DataFrame:
+    """Hourly weather for the past `past_days` days and the next ~72 h+ per station.
+
+    Same variables, units (wind m/s) and timezone (Asia/Kolkata) as the training archive,
+    and the same output shape as weather_hourly.parquet: station_code, ts_ist (naive
+    IST), one float32 column per variable. forecast_days counts today, so 5 always
+    covers 72 h ahead. If the API rejects boundary_layer_height, the column is kept as
+    NaN (LightGBM treats it as missing) and a warning is printed.
+    """
+    variables = list(VARIABLES)
+    frames = []
+    with httpx.Client(timeout=TIMEOUT, headers={"User-Agent": "vayora-ml/0.1"}) as client:
+        for station in stations:
+            while True:
+                try:
+                    payload = _get_forecast(client, station, variables, past_days, forecast_days)
+                    break
+                except VariableRejected as exc:
+                    print(f"  ! Open-Meteo forecast does not offer {exc}; it will be missing (NaN).")
+                    variables.remove(str(exc))
+            hourly = payload["hourly"]
+            frame = pd.DataFrame({v: hourly.get(v) for v in VARIABLES if v in hourly})
+            frame.insert(0, "ts_ist", pd.to_datetime(hourly["time"], format="%Y-%m-%dT%H:%M"))
+            frame.insert(0, "station_code", station.code)
+            frames.append(frame)
+            time.sleep(0.3)
+    df = pd.concat(frames, ignore_index=True)
+    df["station_code"] = df["station_code"].astype("string")
+    for v in VARIABLES:
+        df[v] = pd.to_numeric(df[v], errors="coerce").astype("float32") if v in df else np.float32("nan")
+    df = df.drop_duplicates(["station_code", "ts_ist"]).sort_values(["station_code", "ts_ist"]).reset_index(drop=True)
+    if save:
+        PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+        df.to_parquet(LIVE_WEATHER_OUTPUT, index=False)
+    return df
 
 
 def main() -> None:
