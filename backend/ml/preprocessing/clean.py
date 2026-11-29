@@ -59,6 +59,14 @@ def sub_index(conc: pd.Series, breakpoints: list[tuple[float, float, float, floa
     return pd.Series(out, index=conc.index)
 
 
+def aqi_from_pm(pm25: pd.Series, pm10: pd.Series) -> pd.Series:
+    """Hourly CPCB AQI = max(PM2.5 sub-index, PM10 sub-index), using whichever is present.
+
+    Shared by the 2024–25 files (load_recent) and the live OpenAQ ingest.
+    """
+    return pd.Series(np.fmax(sub_index(pm25, PM25_BREAKPOINTS), sub_index(pm10, PM10_BREAKPOINTS)), index=pm25.index)
+
+
 # --- Historical (2017–2023) ---------------------------------------------------
 
 def parse_hist(path: Path) -> pd.Series:
@@ -139,7 +147,7 @@ def load_recent(station: MlStation) -> pd.DataFrame:
     conc = conc[~conc.index.duplicated(keep="first")]
 
     hourly = conc.resample("h", closed="left", label="right").mean()
-    aqi = np.fmax(sub_index(hourly["pm25"], PM25_BREAKPOINTS), sub_index(hourly["pm10"], PM10_BREAKPOINTS))
+    aqi = aqi_from_pm(hourly["pm25"], hourly["pm10"])
     out = pd.DataFrame({
         "station_code": station.code,
         "ts_ist": hourly.index,
