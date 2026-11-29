@@ -147,7 +147,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
             return (
               <li key={e.id} role="presentation">
                 {header && (
-                  <p role="presentation" className="px-3 pt-2 pb-1 text-[0.62rem] font-medium tracking-[0.26em] text-ink-muted/80 uppercase">
+                  <p role="presentation" className="px-3 pt-2 pb-1 text-[0.62rem] font-medium tracking-[0.26em] text-ink-muted uppercase">
                     {header}
                   </p>
                 )}
