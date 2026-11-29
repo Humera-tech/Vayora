@@ -1,5 +1,5 @@
 /**
- * Sidebar — grouped navigation, user card, theme toggle and sign out.
+ * Sidebar — grouped navigation, user card, notifications toggle, theme toggle and sign out.
  * Rail (desktop): ~260 px expanded or ~72 px icons-only, with tooltips when collapsed.
  * Drawer (mobile): always expanded; every navigation calls onNavigate so it can close.
  * Active item: thin gold bar on the left + soft surface highlight (admin items use a
@@ -9,6 +9,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import Logo from '../common/Logo'
 import ThemeToggle from '../common/ThemeToggle'
+import NotificationToggle from '../notifications/NotificationToggle'
 import NavIcon from './NavIcon'
 import { visibleGroups, type NavItem } from './navigation'
 
@@ -125,7 +126,7 @@ export default function Sidebar({ collapsed, onToggleCollapsed, onNavigate, clas
               {collapsed ? (
                 <div aria-hidden="true" className={`mx-auto mb-2 h-px w-6 ${admin ? 'bg-success/50' : 'bg-line'}`} />
               ) : (
-                <p className={`mb-1.5 px-3 text-[0.62rem] font-medium tracking-[0.26em] uppercase ${admin ? 'text-success' : 'text-ink-muted/80'}`}>
+                <p className={`mb-1.5 px-3 text-[0.62rem] font-medium tracking-[0.26em] uppercase ${admin ? 'text-success' : 'text-ink-muted'}`}>
                   {group.label}
                 </p>
               )}
@@ -169,8 +170,10 @@ export default function Sidebar({ collapsed, onToggleCollapsed, onNavigate, clas
             {collapsed && <Tooltip text={user.full_name} />}
           </div>
         )}
+        {!collapsed && <NotificationToggle />}
         <div className={`mt-3 flex items-center gap-2 ${collapsed ? 'flex-col' : ''}`}>
           <ThemeToggle className="h-9! w-9!" />
+          {collapsed && <NotificationToggle collapsed />}
           <button
             type="button"
             onClick={handleLogout}
