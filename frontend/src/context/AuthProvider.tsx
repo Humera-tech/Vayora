@@ -15,12 +15,14 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [status, setStatus] = useState<AuthStatus>(() => (tokenStorage.get() ? 'loading' : 'anonymous'))
 
-  // Any authenticated request that comes back 401 ends the session.
+  // Any authenticated request that comes back 401 ends the session. Only app pages send
+  // the user to /login; public pages (the landing page "/") just continue signed out, so
+  // an expired stored token never bounces a visitor off the landing page.
   useEffect(() => {
     setUnauthorizedHandler(() => {
       setUser(null)
       setStatus('anonymous')
-      navigate('/login', { replace: true })
+      if (window.location.pathname.startsWith('/app')) navigate('/login', { replace: true })
     })
     return () => setUnauthorizedHandler(null)
   }, [navigate])
