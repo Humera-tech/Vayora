@@ -22,6 +22,7 @@ import RoleActions from '../../components/forecast/RoleActions'
 import SegmentedControl from '../../components/forecast/SegmentedControl'
 import type { ForecastPoint, Reading, Station } from '../../types'
 import { AQI_COLORS, getAqiCategory, getAqiColor } from '../../utils/aqiColors'
+import { isInactive, liveLabel } from '../../utils/dataStatus'
 import { formatAgo, formatAqi, formatDateTime, formatDayTime, formatKm, formatTime } from '../../utils/formatters'
 import { nearest } from '../../utils/geo'
 import { toActionRole, type ActionRole } from '../../utils/recommendations'
@@ -353,7 +354,22 @@ export default function Forecast() {
                       Replay · Forecast issued {formatDateTime(issuedAt)} IST
                     </span>
                   )}
-                  {issuedAt && !isReplay && (
+                  {issuedAt && !isReplay && station?.data_status === 'live' && (
+                    <span
+                      className="inline-flex items-center gap-2 rounded-full border border-success/50 bg-success/10 px-3 py-1 text-xs text-ink"
+                      title="Live OpenAQ readings; the forecast is re-issued every hour"
+                    >
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
+                      {liveLabel(issuedAt)}
+                    </span>
+                  )}
+                  {station && isInactive(station) && (
+                    <span className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-ink-muted">
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ink-muted/60" />
+                      No recent data
+                    </span>
+                  )}
+                  {issuedAt && !isReplay && station?.data_status !== 'live' && (
                     <span>
                       Issued {formatDateTime(issuedAt)} IST
                       {clockNow - Date.parse(issuedAt) > STALE_AFTER_HOURS * HOUR && (
