@@ -1,9 +1,10 @@
 /**
  * ReportsManagement (/app/admin/complaints, admins only) — review citizen complaints:
  * filter by status and type, open one to see the photo and map pin, then change its
- * status and leave a note the citizen will see.
+ * status and leave a note the citizen will see. Also hosts the "Refresh live data" card.
  */
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import Button from '../../components/common/Button'
 import Skeleton from '../../components/common/Skeleton'
 import Modal from '../../components/common/Modal'
@@ -13,6 +14,7 @@ import TypeIcon from '../../components/complaints/TypeIcon'
 import StatusChip from '../../components/complaints/StatusChip'
 import AuthedImage from '../../components/complaints/AuthedImage'
 import LocationMap from '../../components/map/LocationMap'
+import ConsoleHeader from '../../components/admin/ConsoleHeader'
 import { getAdminComplaints, updateComplaint } from '../../api/complaints'
 import { getApiErrorMessage } from '../../api/client'
 import { useApiResource } from '../../hooks/useApiResource'
@@ -150,6 +152,16 @@ export default function ReportsManagement() {
   const { data, error, loading, reload } = useApiResource(`admin-complaints:${statusFilter}:${typeFilter}`, load)
   const close = useCallback(() => setSelected(null), [])
 
+  // ?id=<complaint> (from the map's complaint popup) opens that complaint once the list loads.
+  const [params, setParams] = useSearchParams()
+  const wantedId = Number(params.get('id')) || null
+  useEffect(() => {
+    if (!wantedId || !data) return
+    const hit = data.find((c) => c.id === wantedId)
+    if (hit) setSelected(hit)
+    setParams({}, { replace: true })
+  }, [wantedId, data, setParams])
+
   function handleSaved(updated: AdminComplaint) {
     setSelected(null)
     setFlash(`Complaint #${updated.id} is now ${STATUS_LABEL[updated.status].toLowerCase()}.`)
@@ -159,8 +171,8 @@ export default function ReportsManagement() {
   return (
     <>
       <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
-        <p className="eyebrow">Admin</p>
-        <h1 className="mt-3 font-display text-[2.4rem] leading-tight font-medium text-ink sm:text-5xl">Manage complaints</h1>
+        <ConsoleHeader title="Manage complaints" />
+
 
         <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <SegmentedControl label="Filter by status" options={STATUS_FILTERS} value={statusFilter} onChange={setStatusFilter} />
