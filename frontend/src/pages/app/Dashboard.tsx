@@ -1,7 +1,7 @@
 /**
  * Dashboard (/app) — the "Air Briefing": greeting + one-line forecast summary, AQI dial
  * for the selected station, a 72-segment risk strip, a pulse tile per station, quick
- * actions, the user's latest reports, model trust metrics and (admins) a complaint
+ * actions, the user's latest reports, model trust metrics and (admins) a municipal console
  * snapshot. Every section loads, fails and empties independently.
  */
 import { useCallback, useState, type ReactNode } from 'react'
@@ -10,7 +10,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useShell } from '../../hooks/useShell'
 import { useForecast } from '../../hooks/useForecast'
 import { useApiResource } from '../../hooks/useApiResource'
-import { getMyComplaints, getComplaintSummary } from '../../api/complaints'
+import { getMyComplaints } from '../../api/complaints'
 import { getModelMetrics } from '../../api/model'
 import Skeleton from '../../components/common/Skeleton'
 import AqiBadge from '../../components/common/AqiBadge'
@@ -20,10 +20,13 @@ import StationTile from '../../components/dashboard/StationTile'
 import TypeIcon from '../../components/complaints/TypeIcon'
 import StatusChip from '../../components/complaints/StatusChip'
 import NavIcon from '../../components/layout/NavIcon'
-import type { ComplaintStatus, ModelMetrics } from '../../types'
+import AlertCard from '../../components/cards/AlertCard'
+import ExposureCard from '../../components/dashboard/ExposureCard'
+import ConsoleSnapshot from '../../components/admin/ConsoleSnapshot'
+import type { ModelMetrics } from '../../types'
 import { getAqiCategory } from '../../utils/aqiColors'
 import { briefingSentence, greeting } from '../../utils/briefing'
-import { STATUS_LABEL, STATUSES, TYPE_LABEL } from '../../utils/complaints'
+import { TYPE_LABEL } from '../../utils/complaints'
 import { formatDateTime, formatDayTime, formatLongDate, formatPercent } from '../../utils/formatters'
 import { forecastPathFor } from '../../utils/selectedStation'
 
@@ -166,50 +169,30 @@ function RecentActivity() {
   )
 }
 
-function AdminSnapshot() {
-  const load = useCallback((signal: AbortSignal) => getComplaintSummary(signal), [])
-  const { data, error, loading, reload } = useApiResource('complaint-summary', load)
-  return (
-    <Card eyebrow="Admin snapshot" title="Complaints" action={<SmallLink to="/app/admin/complaints">Manage</SmallLink>}>
-      {loading ? (
-        <Skeleton className="h-20" />
-      ) : error ? (
-        <InlineError message="Couldn't load the complaint counts." onRetry={reload} />
-      ) : data ? (
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {STATUSES.map((s: ComplaintStatus) => (
-            <div key={s} className="rounded-xl border border-line/60 bg-canvas/30 p-3">
-              <dt>
-                <StatusChip status={s} />
-              </dt>
-              <dd className="mt-2 font-display text-3xl leading-none text-ink tabular-nums" aria-label={`${data[s]} ${STATUS_LABEL[s]}`}>
-                {data[s]}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-    </Card>
-  )
-}
-
 function QuickActions({ forecastTo }: { forecastTo: string }) {
   const base = 'flex items-center gap-3 rounded-2xl border px-4 py-4 text-sm transition-colors'
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       <Link to={forecastTo} className={`${base} border-line/70 bg-base/40 text-ink hover:border-accent`}>
         <NavIcon name="forecast" className="text-gold" />
         <span className="font-medium">72-hour forecast</span>
+      </Link>
+      <Link to="/app/plan" className={`${base} border-line/70 bg-base/40 text-ink hover:border-accent`}>
+        <NavIcon name="plan" className="text-gold" />
+        <span className="font-medium">Plan your day</span>
+      </Link>
+      <Link to="/app/route" className={`${base} border-line/70 bg-base/40 text-ink hover:border-accent`}>
+        <NavIcon name="route" className="text-gold" />
+        <span className="font-medium">Safer route</span>
       </Link>
       <Link to="/app/report" className={`${base} border-line/70 bg-base/40 text-ink hover:border-accent`}>
         <NavIcon name="report" className="text-gold" />
         <span className="font-medium">Report pollution</span>
       </Link>
-      <button type="button" disabled aria-disabled="true" className={`${base} cursor-not-allowed border-dashed border-line text-ink-muted`}>
-        <NavIcon name="sos" />
-        <span className="font-medium">SOS</span>
-        <span className="ml-auto rounded-full border border-line px-2 py-px text-[0.62rem] tracking-[0.14em] uppercase">Coming soon</span>
-      </button>
+      <Link to="/app/sos" className={`${base} border-sos/40 bg-sos/5 text-ink hover:border-sos`}>
+        <NavIcon name="sos" className="text-sos" />
+        <span className="font-medium">SOS &amp; contacts</span>
+      </Link>
     </div>
   )
 }
@@ -219,7 +202,7 @@ function QuickActions({ forecastTo }: { forecastTo: string }) {
 export default function Dashboard() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const { overview, selected, selectStation } = useShell()
+  const { overview, selected, selectStation, alerts } = useShell()
   const [now] = useState(() => Date.now())
   const stationId = selected?.station.id ?? null
   const fc = useForecast(stationId)
@@ -231,6 +214,9 @@ export default function Dashboard() {
     selectStation(id)
     navigate(forecastPathFor(id))
   }
+
+  const topAlerts = (alerts.data?.alerts ?? []).slice(0, 2)
+  const alertRef = alerts.data?.mode === 'replay' && alerts.data.issued_at ? Date.parse(alerts.data.issued_at) : now
 
   const summary = forecast?.summary
   const peakCat = summary?.peak_aqi != null ? getAqiCategory(summary.peak_aqi) : null
@@ -257,6 +243,18 @@ export default function Dashboard() {
             <p>Your air briefing will appear here once station data is available.</p>
           )}
         </div>
+        {topAlerts.length > 0 && (
+          <div className="mt-5 grid max-w-3xl gap-2 sm:grid-cols-2" aria-label="Top alerts">
+            {topAlerts.map((a) => (
+              <AlertCard key={a.id} alert={a} reference={alertRef} compact />
+            ))}
+          </div>
+        )}
+        {(alerts.data?.alerts.length ?? 0) > 2 && (
+          <Link to="/app/alerts" className="mt-2 inline-block text-xs text-ink-muted underline-offset-4 hover:text-ink hover:underline">
+            See all {alerts.data!.alerts.length} alerts
+          </Link>
+        )}
       </section>
 
       {/* Primary card + risk strip */}
@@ -339,6 +337,7 @@ export default function Dashboard() {
               <p className="text-sm text-ink-muted">No forecast for this station yet.</p>
             )}
           </Card>
+          <ExposureCard stationId={stationId} />
           <QuickActions forecastTo={forecastTo} />
           <RecentActivity />
         </div>
@@ -377,7 +376,7 @@ export default function Dashboard() {
       {/* Trust + admin */}
       <div className="mt-10 grid gap-5 lg:grid-cols-2">
         <TrustCard />
-        {user?.role === 'admin' && <AdminSnapshot />}
+        {user?.role === 'admin' && <ConsoleSnapshot />}
       </div>
     </main>
   )
