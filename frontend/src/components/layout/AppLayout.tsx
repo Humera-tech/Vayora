@@ -3,16 +3,21 @@
  * on mobile), top context bar, Ctrl/Cmd+K command palette, and the page via <Outlet />.
  *
  * It loads GET /stations/overview once and shares it (plus the selected station)
- * through ShellContext. The content area keeps bottom-right room for the floating SOS
- * button that arrives in Phase 5.
+ * through ShellContext. The floating SOS button sits in the bottom-right corner; the
+ * content area keeps bottom padding so it never covers page content. NotificationWatcher
+ * announces new alerts / report updates; ToastHost shows them in-app when needed.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { getStationsOverview } from '../../api/stations'
+import { getAlerts } from '../../api/alerts'
 import { ShellContext, type ShellContextValue } from '../../context/shellContext'
 import { useApiResource } from '../../hooks/useApiResource'
 import { useAuth } from '../../hooks/useAuth'
 import { resolveStation, useSelectedStationId, writeSelectedStation } from '../../utils/selectedStation'
+import SosButton from '../SosButton'
+import NotificationWatcher from '../notifications/NotificationWatcher'
+import ToastHost from '../notifications/ToastHost'
 import CommandPalette from './CommandPalette'
 import NavIcon from './NavIcon'
 import Sidebar from './Sidebar'
@@ -72,6 +77,8 @@ export default function AppLayout() {
 
   const loadOverview = useCallback((signal: AbortSignal) => getStationsOverview(signal), [])
   const overview = useApiResource('stations-overview', loadOverview)
+  const loadAlerts = useCallback((signal: AbortSignal) => getAlerts(signal), [])
+  const alerts = useApiResource('alerts', loadAlerts)
   const chosenId = useSelectedStationId()
 
   const selected = useMemo(() => {
@@ -107,8 +114,8 @@ export default function AppLayout() {
   }, [])
 
   const value = useMemo<ShellContextValue>(
-    () => ({ overview, selected, selectStation: writeSelectedStation, openPalette }),
-    [overview, selected, openPalette],
+    () => ({ overview, selected, selectStation: writeSelectedStation, alerts, openPalette }),
+    [overview, selected, alerts, openPalette],
   )
 
   return (
@@ -127,12 +134,15 @@ export default function AppLayout() {
         />
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar onMenu={() => setDrawerOpen(true)} />
-          {/* pb-28: room for the floating SOS button (Phase 5) in the bottom-right corner */}
+          {/* pb-28: room for the floating SOS button in the bottom-right corner */}
           <div id="app-content" tabIndex={-1} className="flex-1 pb-28 outline-none">
             <Outlet />
           </div>
         </div>
       </div>
+      <SosButton />
+      <NotificationWatcher />
+      <ToastHost />
       {drawerOpen && <MobileDrawer onClose={closeDrawer} />}
       {paletteOpen && <CommandPalette onClose={closePalette} />}
     </ShellContext.Provider>
