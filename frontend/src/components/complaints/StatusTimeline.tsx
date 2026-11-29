@@ -33,7 +33,7 @@ export default function StatusTimeline({ complaint }: { complaint: Complaint }) 
         return (
           <li key={step.label} aria-current={isCurrent ? 'step' : undefined} className="min-w-0">
             <span aria-hidden="true" className={`block h-1 rounded-full ${tone}`} />
-            <span className={`mt-2 block truncate text-xs ${done ? 'font-medium text-ink' : 'text-ink-muted/70'}`}>
+            <span className={`mt-2 block truncate text-xs ${done ? 'font-medium text-ink' : 'text-ink-muted'}`}>
               {step.label}
             </span>
             {done && step.date && <span className="block text-[0.7rem] text-ink-muted">{formatDateTime(step.date)}</span>}
